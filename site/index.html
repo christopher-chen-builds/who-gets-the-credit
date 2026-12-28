@@ -48,7 +48,7 @@
         </button>
       </div>
       <div id="plot" aria-describedby="instructions" aria-label="Mean segment margins, grouped by current parent" role="group"></div>
-      <p id="instructions" class="sr">Use the arrow keys on a dot to select adjacent segments, or choose a segment from the list below. Vertical offsets separate nearby dots. On shuffle, ticks show original parent averages.</p>
+      <p id="instructions" class="sr">Use left and right to visit segments in margin order, up and down to change families, or choose a segment from the list below. The six-row view follows your selection. Vertical offsets separate nearby dots. On shuffle, ticks show original parent averages.</p>
       <button id="expand" aria-expanded="false" aria-controls="plot">Show all 24 parents</button>
       <p class="note" id="order-note"></p>
       <div id="selection"><span id="readout"></span><a href="#detail">Follow history ↓</a></div>
@@ -60,7 +60,7 @@
         <p>Which source explains the largest share of variation in annual margins?</p>
         <div id="options" role="group" aria-label="Guess and reveal the estimates"></div>
         <button class="link" id="skip">Reveal without guessing →</button>
-        <p class="hint">Try shuffling the parents. Each segment keeps its history as the families are randomly regrouped.</p>
+        <p class="hint">Shuffle whole histories among parents. Every annual margin stays the same. Will the parent share change?</p>
       </div>
       <div id="results" hidden>
         <div id="change"></div>
@@ -113,9 +113,13 @@
     <p>Sampling can make a raw estimate negative. We replace negatives with zero and divide each component by the sum of all four adjusted variances, including noise. If that sum is zero, shares are undefined. Rounding can affect displayed totals.</p>
     <h3>Raw estimates (pp²)</h3>
     <div id="raw"></div>
+    <h3>What does the shuffle test?</h3>
+    <p>Each segment takes its whole history to a randomly assigned slot. Every parent still has four segments. Every year keeps the same 96 margins and the same average. A segment can land back with its original parent.</p>
+    <p>The fit compares differences between families with differences among siblings. Random regrouping breaks the link between a segment’s history and its original family. If the parent share falls, the original siblings looked more alike than this particular regrouping suggests. Chance can leave a positive share or even raise it.</p>
+    <p>We never observe how a division would perform under a different owner. One shuffle cannot establish a causal effect or measure a manager’s contribution. Restore returns every segment to its original parent. Shuffling again repeats the same draw.</p>
     <h3>Repeated experiments</h3>
     <p>Ranges span the 5th to 95th percentiles of fits to 400 fresh panels per setting. They show simulated sampling variability, not confidence intervals for these particular observations. Short samples give us few year shocks to compare.</p>
-    <p>The shuffle randomly fills 96 slots with intact segment histories. It preserves the margins, year means and group sizes while breaking the original grouping. Some segments may stay put. Chance groupings can still look alike. Each repeat gets its own shuffle. Model shares always describe the original generator.</p>
+    <p>Each simulated panel gets its own permutation. The shuffled range therefore reflects both new margins and new groupings. It does not give the probability of seeing this result by shuffling the displayed panel alone. Model shares always refer to the original generator.</p>
     <p>Panel seed 2408 · shuffle 430 · repeat panels 117 · repeat shuffles 118. Changing assumptions reuses the same underlying draws. Shorter panels take the first years. Margins are rounded to six decimals and never clipped.</p>
     <h3>Connection to the paper</h3>
     <p>My <a href="https://elischolar.library.yale.edu/yurj/vol1/iss1/16/" target="_blank" rel="noopener noreferrer">2020 Yale paper</a> studied US public companies in 2010–18. It associated 32.9% of segment profit variation with business segments and 0.11% with years. It also considered industry, firm and CEO effects, which are absent here.</p>

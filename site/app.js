@@ -11,7 +11,7 @@ const controls = ['#years', '#parent', '#noise'].map($);
 const mobile = matchMedia('(max-width: 650px)');
 const compact = matchMedia('(min-width: 1060px) and (max-height: 700px)');
 const mean = a => a.reduce((sum, v) => sum + v, 0) / a.length;
-const pct = v => v.toFixed(1).replace('-', '−') + '%';
+const pct = v => v.toFixed(1).replace(/^-0\.0$/, '0.0').replace('-', '−') + '%';
 const sid = i => 'S' + String(i + 1).padStart(2, '0');
 const ids = Array.from({length: 96}, (_, i) => i);
 const parents = names.map((_, i) => i);
@@ -70,7 +70,7 @@ function render() {
   detail();
   results();
   $('#live').textContent = $('#sample').textContent + '. ' +
-    (shuffled ? 'Shuffled. ' : 'Original groups. ') +
+    (shuffled ? 'Shuffled. Estimated parent share before and after. ' : 'Original groups. ') +
     (revealed ? $('#change').textContent + ' ' + $('#explain').textContent : 'Make a prediction.');
 }
 
@@ -78,27 +78,37 @@ function drawPlot() {
   const plot = $('#plot');
   const cols = mobile.matches ? 1 : 2;
   const subset = cols === 1 && !expanded;
-  const visible = ranking.slice(0, subset ? 6 : 24);
   const active = owner(selected, order);
-  if (!visible.includes(active)) visible[5] = active;
+  // Keep a complete page of neighboring families around a previously hidden selection.
+  const first = subset ? 6*Math.floor(ranking.indexOf(active)/6) : 0;
+  const visible = ranking.slice(first, first + (subset ? 6 : 24));
+  const hadFocus = plot.contains(document.activeElement);
+  plot.setAttribute('aria-label', 'Mean segment margins, parents ' + (first+1) + ' through ' +
+    (first+visible.length) + ' of 24, ranked by original parent mean');
   $('#order-note').textContent = shuffled
-    ? 'Same histories, new families. Rows stay in their original order.'
+    ? 'Each parent still has four segments. Ticks mark the original parent averages.'
     : 'Four segments per parent, ranked by parent average. Select a dot to follow it below.';
   const w = Math.floor((plot.clientWidth - (cols - 1)*24)/cols);
   const h = compact.matches ? 25 : cols === 1 ? 29 : 30;
   const n = visible.length/cols;
-  const min = Math.floor(Math.min(-0.1, ...means)/10)*10;
-  const max = Math.ceil(Math.max(20, ...means)/10)*10;
-  const x = v => 74 + (v-min)/(max-min)*(w-93);
-  const y = r => 34 + r*h;
+  // Use all 96 means, even when the phone shows only six families.
+  const lower = Math.min(-0.1, ...means);
+  const upper = Math.max(20, ...means);
+  const span = w - 96;
+  const intervals = Math.ceil(upper/10) - Math.floor(lower/10);
+  const step = span / intervals >= 36 ? 10 : 20;
+  const min = Math.floor(lower/step)*step;
+  const max = Math.ceil(upper/step)*step;
+  const x = v => 74 + (v-min)/(max-min)*span;
+  const y = r => 20 + (r+0.5)*h;
   plot.replaceChildren();
   for (let col = 0; col < cols; col++) {
-    const chart = svg(plot, 'svg', {viewBox: '0 0 ' + w + ' ' + (n*h+20), width:w,
+    const chart = svg(plot, 'svg', {viewBox: '0 0 ' + w + ' ' + (n*h+24), width:w,
       role:'group', 'aria-label':'Parent groups ' + (col+1)});
     const rows = visible.slice(col*n, (col+1)*n);
     const r = rows.indexOf(active);
     if (r >= 0) svg(chart, 'rect', {x:0, y:y(r)-h/2, width:w, height:h, rx:3, class:'wash'});
-    for (let tick = min; tick <= max; tick += 10) {
+    for (let tick = min; tick <= max; tick += step) {
       svg(chart, 'text', {x:x(tick), y:12, 'text-anchor':'middle', class:'tick'},
         String(tick).replace('-', '−') + '%');
       svg(chart, 'line', {x1:x(tick), x2:x(tick), y1:21, y2:20+n*h, class:tick ? 'grid' : 'zero'});
@@ -118,11 +128,17 @@ function drawPlot() {
       const points = [...group].sort((a, b) => means[a]-means[b]);
       // Only stagger near-coincident dots vertically. Their x positions are exact.
       const offsets = new Map();
-      const lanes = [0, -8, 8, -4];
+      let spacing = 8;
       for (const i of points) {
-        const free = lanes.find(dy => [...offsets].every(([k, py]) =>
-          Math.hypot(x(means[k])-x(means[i]), py-dy) >= 8));
-        offsets.set(i, free ?? 4);
+        const free = [0, -spacing, spacing].find(dy => [...offsets].every(([k, py]) =>
+          Math.hypot(x(means[k])-x(means[i]), py-dy) >= spacing));
+        if (free === undefined) {
+          // Four nearly equal means need four distinct, clickable lanes.
+          spacing = h / 4;
+          points.forEach((id, lane) => offsets.set(id, (lane-1.5)*spacing));
+          break;
+        }
+        offsets.set(i, free);
       }
       for (const i of points.sort((a,b) => Number(a===selected)-Number(b===selected))) {
         const label = names[p] + ' · ' + sid(i) + ' · ' + pct(means[i]);
@@ -131,8 +147,9 @@ function drawPlot() {
           class:'dot' + (p === active ? ' related' : '') + (i === selected ? ' selected' : ''),
           transform:'translate(' + x(means[i]) + ' ' + (y(j)+offsets.get(i)) + ')'});
         svg(dot, 'title', {}, label);
-        svg(dot, 'circle', {r:7, class:'target'});
-        svg(dot, 'circle', {r:i === selected ? 5.6 : 4.7, class:'point'});
+        svg(dot, 'circle', {r:spacing-1, class:'target'});
+        const radius = spacing === 8 ? 4.7 : spacing/2 - 0.4;
+        svg(dot, 'circle', {r:i === selected ? radius+0.9 : radius, class:'point'});
         if (i === selected) svg(dot, 'circle', {r:2, class:'center'});
         dot.onclick = () => select(i);
         dot.onkeydown = event => {
@@ -142,10 +159,14 @@ function drawPlot() {
           event.preventDefault();
           const sequence = ranking.flatMap(k => family(k, order).sort((a,b) => means[a]-means[b]));
           select(sequence[(sequence.indexOf(i)+shift+96)%96]);
-          $('[data-id="' + selected + '"]').focus({preventScroll:true});
         };
       }
     });
+  }
+  if (hadFocus) {
+    const dot = plot.querySelector('.selected');
+    dot.focus({preventScroll:true});
+    dot.scrollIntoView({block:'nearest', inline:'nearest', behavior:'instant'});
   }
   $('#expand').textContent = expanded ? 'Show fewer parents' : 'Show all 24 parents';
   $('#expand').setAttribute('aria-expanded', expanded);
@@ -177,13 +198,14 @@ function detail() {
   const values = group.flatMap(i => paths[i]);
   const low = Math.floor(Math.min(...values)/5)*5;
   const high = Math.ceil(Math.max(...values)/5)*5;
-  const x = t => 43 + t*(w-57)/(years-1);
+  const left = 55;
+  const x = t => left + t*(w-left-14)/(years-1);
   const y = v => 112 - 96*(v-low)/(high-low || 1);
   const chart = svg(trace, 'svg', {width:w, viewBox:'0 0 '+w+' 140',
     role:'img', 'aria-label':sid(selected)+' annual margin (solid) and three siblings (dashed). Values in the table below.'});
   for (const v of [low, (low+high)/2, high]) {
-    svg(chart, 'text', {x:0, y:y(v)+4, class:'tick'}, v+'%');
-    svg(chart, 'line', {x1:40, x2:w-8, y1:y(v), y2:y(v), class:'grid'});
+    svg(chart, 'text', {x:0, y:y(v)+4, class:'tick'}, String(v).replace('-', '−')+'%');
+    svg(chart, 'line', {x1:left-4, x2:w-8, y1:y(v), y2:y(v), class:'grid'});
   }
   paths[selected].forEach((_, t) => svg(chart, 'text', {x:x(t), y:134, 'text-anchor':'middle', class:'tick'}, 'Y'+(t+1)));
   for (const i of [...group.filter(i => i !== selected), selected]) {
@@ -234,9 +256,10 @@ function results() {
     'Year-to-year fluctuations specific to each division outweigh persistent differences.'
   ];
   const response = guess === null ? '' : guess === largest ? 'You got it. ' : 'You picked ' + sources[guess].toLowerCase() + '. ';
-  $('#explain').textContent = shuffled ?
-    'Each dot keeps its margin. Chance alone can still make some families look alike.' :
-    response + explanation[largest];
+  const shuffleNote = fit.estimate[0] > before.estimate[0]
+    ? 'The share rose by chance. No division earned more or less under its new label.'
+    : 'Only the groups changed. This cannot tell us how a new owner would affect margins.';
+  $('#explain').textContent = shuffled ? shuffleNote : response + explanation[largest];
   $('#after').hidden = !shuffled;
   const body = $('#estimates tbody');
   body.replaceChildren();
@@ -248,8 +271,8 @@ function results() {
     const tr = row(body, cells);
     if (i === (shuffled ? 0 : largest)) tr.className = 'emphasis';
   });
-  $('#range').textContent = 'Model = original assumptions. Range = middle 90% of fits across 400 simulated ' +
-    (shuffled ? 'shuffled ' : '') + 'panels.';
+  $('#range').textContent = 'Model = assumed shares. Fit = original estimates. Range = middle 90% of fits from 400 ' +
+    (shuffled ? 'simulated panels after shuffling.' : 'simulated panels before shuffling.');
   if ([...before.raw, ...fit.raw].some(v => v < 0)) {
     $('#boundary').textContent = 'Negative estimates set to zero, then shares rescaled. See raw values in Methods.';
   }

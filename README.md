@@ -17,7 +17,7 @@ python build.py
 
 Open `dist/index.html` directly. The five files in `dist/` work offline or together in a static subdirectory. Rebuilding replaces that directory. No server, accounts or runtime packages are needed.
 
-Start with **Family resemblance**. Guess which component dominates, skip the guess, or shuffle immediately. Use the arrow keys on a dot or the segment selector to follow one business. **Methods & data** includes the raw estimates and a CSV for the current grouping.
+Start with **Family resemblance**. Guess which component dominates, skip the guess, or shuffle immediately. Focus a dot and use Left or Right to visit segments in margin order. Up and Down move between families. On a phone the six-row view follows the selection, including segments chosen from the full list below the chart. **Methods & data** includes the raw estimates and a CSV for the current grouping.
 
 ## Reproduce the first result
 
@@ -27,6 +27,12 @@ python model.py generate --shuffle | python model.py fit
 ```
 
 Read the first entry in `percent`. The default parent share is 74.0592% before the shuffle and 4.8957% after it. The model share is 64 / (64 + 16 + 2.25 + 4) ≈ 74.2%. To refit a downloaded panel, pipe the CSV into `python model.py fit`.
+
+## What changed in the shuffle?
+
+S61 moves from Pine to Iris with its entire eight-year history. Its average remains 29.5%. Every year keeps all 96 margins and the same mean, and every parent keeps four slots. What changes is which histories count as siblings. Restore puts every segment back, and the next shuffle replays the same assignment.
+
+A drop in the fitted parent share suggests the original siblings looked more alike than in this particular draw. Try **Independent divisions** to see the share rise from 0.0% to 2.7% by chance. The exercise never observes a division’s performance under another owner, so neither change identifies an ownership effect.
 
 ## What the numbers mean
 

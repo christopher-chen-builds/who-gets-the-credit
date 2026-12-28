@@ -141,6 +141,131 @@ try {
   assert.match(await content('#level'), /S96/);
   await click('summary');
   assert.equal(await get('#values tr').count(), 9);
+  // Walk the real keyboard path, including rows absent from the collapsed DOM.
+  async function traverse(key, count, expectedFamilies) {
+    await get('.dot.selected').focus();
+    const visited = new Set();
+    const families = new Set();
+    for (let i=0; i<count; i++) {
+      const state = await page.evaluate(() => {
+        const dot = document.activeElement;
+        const box = dot.getBoundingClientRect();
+        return {
+          id:dot.dataset.id, family:dot.getAttribute('aria-label')?.split(' · ')[0],
+          visible:box.top >= -1 && box.bottom <= innerHeight+1,
+          current:dot.matches('.selected.dot[tabindex="0"]') &&
+            dot.dataset.id === document.querySelector('#segment').value
+        };
+      });
+      assert.ok(state.visible && state.current, JSON.stringify({key,i,state}));
+      visited.add(state.id);
+      families.add(state.family);
+      await page.keyboard.press(key);
+    }
+    assert.equal(visited.size,count);
+    assert.equal(families.size,expectedFamilies);
+    assert.equal(await get('.dot.selected').getAttribute('data-id'), [...visited][0]);
+  }
+
+  async function geometry() {
+    const issues = await page.evaluate(() => {
+      const issues = [];
+      const numeric = text => parseFloat(text.replace('−','-'));
+      for (const chart of document.querySelectorAll('#plot svg')) {
+        const ticks = [...chart.querySelectorAll('.tick')];
+        const bounds = chart.getBoundingClientRect();
+        const first = ticks[0], last = ticks.at(-1);
+        const low = numeric(first.textContent), high = numeric(last.textContent);
+        const left = +first.getAttribute('x'), right = +last.getAttribute('x');
+        const boxes = ticks.map(t => t.getBoundingClientRect());
+        if (boxes.some((box,i) => i && box.left < boxes[i-1].right)) issues.push('tick collision');
+        for (const dot of chart.querySelectorAll('.dot')) {
+          const label = dot.getAttribute('aria-label');
+          const value = numeric(label.split(' · ')[2]);
+          const x = dot.transform.baseVal.getItem(0).matrix.e;
+          const projected = low+(x-left)/(right-left)*(high-low);
+          const box = dot.getBoundingClientRect();
+          if (Math.abs(projected-value) > .051 || label.includes('−0.0%') ||
+              box.left < bounds.left || box.right > bounds.right ||
+              box.top < bounds.top || box.bottom > bounds.bottom) issues.push(label);
+          const cx = box.left+box.width/2, cy = box.top+box.height/2;
+          if (cy > 0 && cy < innerHeight &&
+              document.elementFromPoint(cx,cy)?.closest('.dot') !== dot) issues.push('blocked '+label);
+        }
+      }
+      const trace = document.querySelector('#trace svg');
+      const labels = [...trace.querySelectorAll('.tick')].slice(0,3);
+      if (labels.some(label => label.getBBox().width >= +trace.querySelector('line').getAttribute('x1'))) {
+        issues.push('trace label crosses grid');
+      }
+      return issues;
+    });
+    assert.deepEqual(issues,[]);
+  }
+
+  await click('#reset');
+  await traverse('ArrowRight',96,24);
+  await page.setViewportSize({width:320,height:600});
+  await layout('keyboard resize');
+  assert.ok(await get('.dot.selected:focus').count());
+  await traverse('ArrowDown',24,24);
+  await click('#shuffle');
+  await traverse('ArrowUp',24,24);
+  await click('#expand');
+  await traverse('ArrowDown',24,24);
+  await click('#expand');
+  assert.equal(await get('.dot').count(),24);
+  const hiddenId = await page.evaluate(() => [...document.querySelector('#segment').options]
+    .find(option => !document.querySelector('.dot[data-id="'+option.value+'"]')).value);
+  await get('#segment').selectOption(hiddenId);
+  assert.equal(await get('.selected.dot').getAttribute('data-id'),hiddenId);
+  assert.equal(await get('.related.dot').count(),4);
+  const readout = await content('#readout');
+  await click('#shuffle');
+  assert.equal(await get('.selected.dot').getAttribute('data-id'),hiddenId);
+  await click('#shuffle');
+  assert.equal(await content('#readout'),readout);
+  assert.equal(await get('.dot').count(),24);
+  console.log('All 96 segments, all 24 families, keyboard focus and collapsed mobile selection passed');
+
+  await click('[data-story="1"]');
+  await click('#shuffle');
+  assert.equal(await content('#change'),'0.0% → 2.7%');
+  assert.match(await content('#explain'),/chance/);
+  await click('#shuffle');
+  assert.equal(await get('.original').count(),0);
+  await click('#reset');
+  await page.setViewportSize({width:961,height:1000});
+  await get('#noise').selectOption('10');
+  await get('#years').selectOption('3');
+  await geometry();
+  assert.match(await get('.dot[data-id="50"]').getAttribute('aria-label'),/−15\.2%/);
+  const positions = () => get('.dot').evaluateAll(dots => dots.map(dot =>
+    [dot.dataset.id,dot.transform.baseVal.getItem(0).matrix.e]).sort());
+  const originalX = await positions();
+  await click('#shuffle');
+  assert.equal(await get('.original').count(),24);
+  assert.deepEqual(await positions(),originalX);
+  await geometry();
+  await get('#years').selectOption('8');
+  await get('#segment').selectOption('34');
+  assert.match(await content('#readout'),/39\.2%/);
+  assert.match(await content('#values'),/50\.9%/);
+  await get('#segment').selectOption('17');
+  assert.match(await content('#values'),/−31\.1%/);
+  await geometry();
+  await get('#years').selectOption('3');
+  await get('#parent').selectOption('4');
+  await get('#noise').selectOption('2');
+  await geometry();
+  await get('#parent').selectOption('1');
+  await geometry();
+  await page.setViewportSize({width:1200,height:630});
+  await layout('compact quarters');
+  await geometry();
+  await click('.dot[data-id="39"]');
+  assert.equal(await get('#segment').inputValue(),'39');
+  console.log('Outliers, dense dot centers, tick spacing and shuffle-invariant x positions passed');
   for (const width of [320,390,651,720,768,961,1060,1200,1440]) {
     const height = ({390:844,768:1024,1200:630,1440:900})[width] || 800;
     await page.setViewportSize({width,height});
@@ -181,6 +306,7 @@ try {
     assert.equal(await get('.mainpath').getAttribute('points').then(v => v.split(' ').length),Number(y));
     assert.doesNotMatch(await content('#results'), /undefined|NaN|Infinity/);
     await layout([y,p,n].join('-'));
+    await geometry();
   }
   console.log('200% zoom and 27 settings at 320px passed');
   await page.route('**/panels.js', route => route.fulfill({
