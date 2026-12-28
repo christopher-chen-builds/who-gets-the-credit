@@ -1,0 +1,12 @@
+{
+  "name": "who-gets-the-credit",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/browser.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright-core": "1.66.1"
+  }
+}

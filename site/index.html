@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Who Gets the Credit? · Christopher Chen</title>
+  <meta name="description" content="Shuffle fictional businesses between parents to see how family resemblance changes a variance estimate.">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="panels.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="wrap mast">
+    <div class="byline"><img src="mark.svg" alt="" width="34" height="32">Christopher Chen</div>
+    <nav aria-label="Experiment">
+      <button id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg>Restart</button>
+      <button id="methods">Methods &amp; data <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></button>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div>
+      <h1>Who Gets the <em>Credit?</em></h1>
+      <p>When a division stands out, how much does it have in common with its parent company?</p>
+    </div>
+    <div class="facts"><span class="tag">Synthetic · Seed 2408</span><div id="sample"></div></div>
+  </div>
+  <div class="stories" role="group" aria-label="Example panels">
+    <button data-story="0"><span>01</span> Family resemblance</button>
+    <button data-story="1"><span>02</span> Independent divisions</button>
+    <button data-story="2"><span>03</span> Short &amp; noisy</button>
+  </div>
+  <div class="spread">
+    <section class="figure" aria-labelledby="plot-title">
+      <div class="plot-head">
+        <div>
+          <h2 id="plot-title">Average margin by parent</h2>
+          <p class="key"><i></i> Segment <i class="chosen"></i> Selected <i class="sibling"></i> Sibling <span id="original-key" hidden>Original mean</span></p>
+        </div>
+        <button class="primary" id="shuffle">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c6 0 6 12 12 12h3m-4-4 4 4-4 4M3 18h3c2 0 3-1 4.2-3M14 9c1-2 2-3 4-3h3m-4-4 4 4-4 4"/></svg>
+          <span>Shuffle parents</span>
+        </button>
+      </div>
+      <div id="plot" aria-describedby="instructions" aria-label="Mean segment margins, grouped by current parent" role="group"></div>
+      <p id="instructions" class="sr">Use the arrow keys on a dot to select adjacent segments, or choose a segment from the list below. Vertical offsets separate nearby dots. On shuffle, ticks show original parent averages.</p>
+      <button id="expand" aria-expanded="false" aria-controls="plot">Show all 24 parents</button>
+      <p class="note" id="order-note"></p>
+      <div id="selection"><span id="readout"></span><a href="#detail">Follow history ↓</a></div>
+    </section>
+    <section id="analysis" aria-labelledby="finding">
+      <div class="kicker" id="eyebrow">Make a prediction</div>
+      <h2 id="finding">What varies most?</h2>
+      <div id="guess">
+        <p>Which source explains the largest share of variation in annual margins?</p>
+        <div id="options" role="group" aria-label="Guess and reveal the estimates"></div>
+        <button class="link" id="skip">Reveal without guessing →</button>
+        <p class="hint">Try shuffling the parents. Each segment keeps its history as the families are randomly regrouped.</p>
+      </div>
+      <div id="results" hidden>
+        <div id="change"></div>
+        <p id="explain"></p>
+        <table id="estimates">
+          <caption class="sr">Shares of total variance including residual noise</caption>
+          <thead><tr><th scope="col">Source</th><th scope="col">Model</th><th scope="col">Fit</th><th scope="col" id="after">Shuffled</th><th scope="col">90% range</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="note" id="range"></p>
+        <p class="note" id="boundary"></p>
+      </div>
+      <div id="settings">
+        <div class="setting-head"><h3>Assumptions</h3><span id="edited"></span></div>
+        <div class="inputs">
+          <label>Years<select id="years"><option>3</option><option>5</option><option>8</option></select></label>
+          <label>Parent SD<select id="parent"><option value="1">1 pp</option><option value="4">4 pp</option><option value="8">8 pp</option></select></label>
+          <label>Noise SD<select id="noise"><option value="2">2 pp</option><option value="5">5 pp</option><option value="10">10 pp</option></select></label>
+        </div>
+        <p class="note">SD = standard deviation in percentage points (pp).</p>
+      </div>
+    </section>
+    <section id="detail" aria-labelledby="trace-title">
+      <div><h2 id="trace-title">Follow a segment</h2><label class="sr" for="segment">Choose a segment</label><select id="segment"></select>
+      <p id="level"></p></div>
+      <div id="trace"></div>
+      <details><summary>Annual margins for these four segments</summary><div id="values"></div></details>
+    </section>
+  </div>
+  <footer><span>Source · Fictional margins generated for this experiment · Seed 2408</span>
+    <a href="https://elischolar.library.yale.edu/yurj/vol1/iss1/16/" target="_blank" rel="noopener noreferrer">Original Yale abstract ↗</a>
+  </footer>
+  <p class="sr" id="live" role="status"></p>
+</main>
+<dialog id="drawer" aria-labelledby="drawer-title">
+  <div class="drawer-head"><h2 id="drawer-title">Methods &amp; data</h2><button id="close" aria-label="Close methods">×</button></div>
+  <div class="content">
+    <p id="current"></p>
+    <button class="primary" id="download">Download observations ↓</button>
+    <h3>What is being measured?</h3>
+    <p>A dot is one segment’s average margin over the selected years. The fit uses every annual margin. A high average describes one business. A variance share describes how much observations differ across the entire panel.</p>
+    <p>Each of 24 fictional parents has four segments. Start at 12% and add independent, zero-mean normal draws for the parent, the segment within that parent, the year and the observation. The first two persist. A year shock hits every segment together. The last draw is noise.</p>
+    <p id="assumption-text"></p>
+    <h3>From margins to shares</h3>
+    <p>We use balanced analysis of variance. Write P, S, Y and E for the mean squares of parent, segment within parent, year and residual. With T years, the estimated variances in pp² are</p>
+    <ul>
+      <li>Parent &nbsp; (P − S) / (4T)</li><li>Segment &nbsp; (S − E) / T</li>
+      <li>Year &nbsp; (Y − E) / 96</li><li>Noise &nbsp; E</li>
+    </ul>
+    <p>Sampling can make a raw estimate negative. We replace negatives with zero and divide each component by the sum of all four adjusted variances, including noise. If that sum is zero, shares are undefined. Rounding can affect displayed totals.</p>
+    <h3>Raw estimates (pp²)</h3>
+    <div id="raw"></div>
+    <h3>Repeated experiments</h3>
+    <p>Ranges span the 5th to 95th percentiles of fits to 400 fresh panels per setting. They show simulated sampling variability, not confidence intervals for these particular observations. Short samples give us few year shocks to compare.</p>
+    <p>The shuffle randomly fills 96 slots with intact segment histories. It preserves the margins, year means and group sizes while breaking the original grouping. Some segments may stay put. Chance groupings can still look alike. Each repeat gets its own shuffle. Model shares always describe the original generator.</p>
+    <p>Panel seed 2408 · shuffle 430 · repeat panels 117 · repeat shuffles 118. Changing assumptions reuses the same underlying draws. Shorter panels take the first years. Margins are rounded to six decimals and never clipped.</p>
+    <h3>Connection to the paper</h3>
+    <p>My <a href="https://elischolar.library.yale.edu/yurj/vol1/iss1/16/" target="_blank" rel="noopener noreferrer">2020 Yale paper</a> studied US public companies in 2010–18. It associated 32.9% of segment profit variation with business segments and 0.11% with years. It also considered industry, firm and CEO effects, which are absent here.</p>
+    <p>This teaching model uses invented assumptions and no company records. It does not replicate the paper, identify causes, measure managerial skill or evaluate investments.</p>
+  </div>
+</dialog>
+</body>
+</html>
