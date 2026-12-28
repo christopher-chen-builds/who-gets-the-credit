@@ -1,6 +1,6 @@
 :root {
-  --paper:#faf9f4; --ink:#152f30; --muted:#516566; --rule:#cad1ca;
-  --teal:#006960; --rust:#ae3e16; --wash:#f9e9dc;
+  --paper:#fcfafc; --ink:#2a183c; --muted:#675b72; --rule:#d9d2e0;
+  --teal:#633397; --rust:#b0274c; --wash:#fce3ec;
   --serif: Georgia, 'Times New Roman', serif;
   --mono: Menlo, 'Courier New', monospace;
 }
@@ -27,10 +27,10 @@ h1,h2,h3,p { margin:0 }
 h1,h2 { font-family:var(--serif); font-weight:400 }
 h1 { font-size:clamp(48px,5.1vw,76px); letter-spacing:-.055em; line-height:1.08 }
 h1 em { color:var(--teal) }
-.intro p { margin-top:10px; font-size:clamp(16px,1.32vw,19px); letter-spacing:-.25px; color:#405757 }
+.intro p { margin-top:10px; font-size:clamp(16px,1.32vw,19px); letter-spacing:-.25px; color:#594a65 }
 .facts { flex-shrink:0; text-align:right; color:var(--muted); font-size:14px; padding-bottom:2px }
 .tag, .kicker, #edited { font:600 11px/1.3 var(--mono); text-transform:uppercase; letter-spacing:1.15px }
-.tag { display:inline-block; padding:4px 7px; color:var(--teal); background:#e0eee8; margin-bottom:10px }
+.tag { display:inline-block; padding:4px 7px; color:var(--teal); background:#eee4f9; margin-bottom:10px }
 .stories { gap:38px; border-block:1px solid var(--rule) }
 .stories button { border-bottom:3px solid transparent; margin-bottom:-1px; min-height:54px; gap:10px; font-size:15px; color:var(--muted) }
 .stories button span { font:13px var(--mono) }
@@ -44,18 +44,18 @@ h2 { font-size:clamp(24px,2.12vw,32px); line-height:1.16; letter-spacing:-.04em 
 .key .chosen { background:var(--paper); border:4px solid var(--rust); width:12px; height:12px }
 .key .sibling { background:var(--paper); border:2px solid var(--rust) }
 .primary { color:white; background:var(--teal); border:1px solid var(--teal); padding:12px 19px; font-size:15px; gap:10px; border-radius:6px; min-height:46px; white-space:nowrap }
-.primary:hover { background:#00524c; color:white }
+.primary:hover { background:#451978; color:white }
 .primary.restore { background:transparent; color:var(--teal) }
-.primary.restore:hover { background:#e7f0ea }
+.primary.restore:hover { background:#f1e8ff }
 #plot { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; margin:23px 0 10px }
 #plot svg,#trace svg { display:block; max-width:100%; overflow:visible }
 svg text { fill:var(--ink); font:13px 'Helvetica Neue',Arial,sans-serif }
 svg .active-name { font-weight:700; fill:var(--rust) }
 svg .tick { font:11.5px var(--mono); fill:var(--muted) }
-.grid,.zero { stroke:#d4dbd4; stroke-dasharray:2 3 }
-.zero { stroke:#aab7b1; stroke-dasharray:none }
+.grid,.zero { stroke:#e1dbe7; stroke-dasharray:2 3 }
+.zero { stroke:#bbb1c4; stroke-dasharray:none }
 .wash { fill:var(--wash) }
-.stem { stroke:#7ca7a1; stroke-width:1.65 }
+.stem { stroke:#ac90cc; stroke-width:1.65 }
 .stem.hot { stroke:var(--rust) }
 .dot { cursor:pointer; outline:none }
 .target { fill:transparent }
@@ -69,10 +69,10 @@ svg .tick { font:11.5px var(--mono); fill:var(--muted) }
 #analysis { grid-column:2; grid-row:1; border-left:1px solid var(--rule); padding-left:35px }
 .kicker { margin:3px 0 9px; color:var(--teal) }
 #analysis h2 { font-size:clamp(27px,2.35vw,37px) }
-#analysis p:not(.note) { margin-top:12px; color:#344d4d; font-size:16px }
+#analysis p:not(.note) { margin-top:12px; color:#4d405a; font-size:16px }
 #options { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:22px 0 15px }
-#options button, select { border:1px solid #97aaa5; border-radius:5px; padding:10px 11px; font-size:15px; background:#fffefa; min-height:43px }
-#options button:hover { border-color:var(--teal); background:#e0eee8; color:var(--teal) }
+#options button, select { border:1px solid #b8abc6; border-radius:5px; padding:10px 11px; font-size:15px; background:#ffffff; min-height:43px }
+#options button:hover { border-color:var(--teal); background:#eee4f9; color:var(--teal) }
 #skip { font-size:15px; min-height:36px }
 #guess .hint { border-left:3px solid var(--teal); padding:3px 0 3px 15px; margin-top:26px !important }
 #settings { margin-top:23px; padding-top:19px; border-top:1px solid var(--rule) }
@@ -90,14 +90,14 @@ th:first-child { text-align:left; padding-left:4px }
 th { font-weight:550 }
 thead th { font-size:12px; color:var(--muted) }
 #estimates { margin:13px 0 10px }
-.emphasis { background:var(--wash); color:#853111; font-weight:600 }
+.emphasis { background:var(--wash); color:#961f43; font-weight:600 }
 #boundary:not(:empty) { margin-top:6px; color:var(--rust) }
 #detail { border-top:1px solid var(--rule); margin-top:22px; padding:22px 0; display:grid; grid-template-columns: .86fr 1.2fr; gap:12px 24px; align-items:center }
 #detail h2 { font-size:24px }
 #segment { max-width:260px; margin:12px 0 }
-#level { font-size:14px; color:#344d4d }
+#level { font-size:14px; color:#4d405a }
 #trace { min-width:0 }
-.path { fill:none; stroke:#518782; stroke-dasharray:5 4; stroke-width:1.7 }
+.path { fill:none; stroke:#7d54a2; stroke-dasharray:5 4; stroke-width:1.7 }
 .mainpath { stroke:var(--rust); stroke-dasharray:none; stroke-width:2.5 }
 details { grid-column:1/-1; font-size:14px }
 summary { color:var(--teal); cursor:pointer; padding:6px 0 }
@@ -111,9 +111,9 @@ dialog::backdrop { background:#0d292a69 }
 .content h3 { margin:24px 0 10px }
 .content ul { padding-left:20px }
 body:has(dialog[open]) { overflow:hidden }
-.original { stroke:#455758; stroke-width:2; stroke-linecap:round }
+.original { stroke:#655772; stroke-width:2; stroke-linecap:round }
 #original-key { margin-left:9px; display:inline-flex; align-items:center; gap:7px }
-#original-key::before { content:''; width:2px; height:13px; background:#455758 }
+#original-key::before { content:''; width:2px; height:13px; background:#655772 }
 #finding { text-wrap:balance }
 #finding:focus:not(:focus-visible) { outline:0 }
 #selection { display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-top:16px; padding:15px 0; border-top:1px solid var(--rule); font-size:14px }
@@ -229,3 +229,15 @@ body:has(dialog[open]) { overflow:hidden }
   .key i, #original-key { margin-left:3px }
   #selection { font-size:11px }
 }
+
+/* Keep each family on a single baseline, including selected siblings. */
+h1,.byline { font-family:"Helvetica Neue",Arial,sans-serif; font-weight:750 }
+h1 { letter-spacing:-.062em }
+h1 em { font-family:var(--serif); font-weight:400; letter-spacing:-.05em }
+.stories button[aria-pressed=true] { box-shadow:inset 0 -3px var(--teal) }
+#options button { text-align:left; justify-content:flex-start; border-radius:2px; border-left:3px solid var(--teal) }
+#guess .hint { background:#f2edf8; padding:12px 14px }
+#plot .stem.hot { stroke-width:2.4 }
+#plot .dot:focus-visible .target { stroke:var(--ink) }
+#change strong { font-variant-numeric:tabular-nums }
+@media(max-width:560px) { #skip,#expand,.link { min-height:40px } }
