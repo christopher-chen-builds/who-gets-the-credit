@@ -337,6 +337,16 @@ try {
     await geometry();
     await page.keyboard.press('Tab');
     if (compact) await page.keyboard.press('Tab');
+    await focused('#prev-segment');
+    await page.keyboard.press('Enter');
+    assert.notEqual(await get('#segment').inputValue(),id);
+    await focused('#prev-segment');
+    await page.keyboard.press('Tab');
+    await focused('#next-segment');
+    await page.keyboard.press('Space');
+    assert.equal(await get('#segment').inputValue(),id);
+    await focused('#next-segment');
+    await page.keyboard.press('Tab');
     await focused('#selection a');
     await page.keyboard.press('Enter');
     await page.keyboard.press('Tab');
