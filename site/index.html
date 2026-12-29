@@ -51,7 +51,14 @@
       <p id="instructions" class="sr">Use left and right to visit segments in margin order, up and down to change families, or choose a segment from the list below. The six-row view follows your selection. Vertical offsets separate nearby dots. On shuffle, ticks show original parent averages.</p>
       <button id="expand" aria-expanded="false" aria-controls="plot">Show all 24 parents</button>
       <p class="note" id="order-note"></p>
-      <div id="selection"><span id="readout"></span><a href="#detail">Follow history ↓</a></div>
+      <div id="selection">
+        <span id="readout"></span>
+        <div class="browse-segments">
+          <button id="prev-segment" aria-label="Previous segment in chart order">←</button>
+          <button id="next-segment" aria-label="Next segment in chart order">→</button>
+          <a href="#detail">Follow history ↓</a>
+        </div>
+      </div>
     </section>
     <section id="analysis" aria-labelledby="finding">
       <div class="kicker" id="eyebrow">Make a prediction</div>

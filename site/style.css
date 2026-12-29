@@ -243,3 +243,14 @@ h1 em { font-family:var(--serif); font-weight:400; letter-spacing:-.05em }
 #plot .dot:focus-visible .target { stroke:var(--ink) }
 #change strong { font-variant-numeric:tabular-nums }
 @container (max-width:560px) { #skip,#expand,.link { min-height:40px } }
+
+#selection { padding-block:6px; gap:3px 10px }
+.browse-segments { display:flex; align-items:center; gap:6px }
+.browse-segments button { width:42px; height:40px; color:var(--teal); border:1px solid var(--rule); border-radius:4px; font-size:20px }
+.browse-segments button:hover { background:#f1e8ff }
+.browse-segments a { padding:11px 0; margin-left:8px }
+@container(max-width:560px) {
+  #selection { display:grid; font-size:13px }
+  .browse-segments button { height:44px; width:46px }
+  .browse-segments a { margin-left:auto }
+}

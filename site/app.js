@@ -157,8 +157,7 @@ function drawPlot() {
             Enter:0, ' ':0}[event.key];
           if (shift === undefined) return;
           event.preventDefault();
-          const sequence = ranking.flatMap(k => family(k, order).sort((a,b) => means[a]-means[b]));
-          select(sequence[(sequence.indexOf(i)+shift+96)%96]);
+          moveSegment(i, shift);
         };
       }
     });
@@ -171,6 +170,14 @@ function drawPlot() {
   $('#expand').textContent = expanded ? 'Show fewer parents' : 'Show all 24 parents';
   $('#expand').setAttribute('aria-expanded', expanded);
 }
+
+// Keep the touch controls in the same order as keyboard navigation.
+function moveSegment(i, shift) {
+  const sequence = ranking.flatMap(k => family(k, order).sort((a,b) => means[a]-means[b]));
+  select(sequence[(sequence.indexOf(i)+shift+sequence.length)%sequence.length]);
+}
+$('#prev-segment').onclick = () => moveSegment(selected, -1);
+$('#next-segment').onclick = () => moveSegment(selected, 1);
 
 function select(i) {
   selected = i;

@@ -96,6 +96,11 @@ try {
   }
   await page.goto(url+'?years=0&parent=bad#unknown');
   assert.equal(await get('.dot').count(), 96);
+  const initialSegment = await get('#segment').inputValue();
+  await click('#next-segment');
+  assert.notEqual(await get('#segment').inputValue(),initialSegment);
+  await click('#prev-segment');
+  assert.equal(await get('#segment').inputValue(),initialSegment);
   assert.deepEqual(await get('a').evaluateAll(nodes => nodes.map(a => a.getAttribute('href'))),
     ['#detail',source,source]);
   await audit('prediction');
