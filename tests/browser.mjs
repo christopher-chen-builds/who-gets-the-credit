@@ -177,6 +177,7 @@ try {
         const first = ticks[0], last = ticks.at(-1);
         const low = numeric(first.textContent), high = numeric(last.textContent);
         const left = +first.getAttribute('x'), right = +last.getAttribute('x');
+        if (right <= left) issues.push('non-increasing margin axis');
         const boxes = ticks.map(t => t.getBoundingClientRect());
         if (boxes.some((box,i) => i && box.left < boxes[i-1].right)) issues.push('tick collision');
         for (const dot of chart.querySelectorAll('.dot')) {
@@ -294,9 +295,65 @@ try {
     }
     console.log('Layout passed · '+width+' × '+height);
   }
-  await page.evaluate(() => { document.documentElement.style.zoom = '200%'; });
-  await layout('200% zoom');
+  // An overflow-free page can still have a reversed axis or off-screen focus.
+  async function focused(selector) {
+    const state = await page.evaluate(s => {
+      const el = document.activeElement;
+      const box = el.getBoundingClientRect();
+      return {matches:el.matches(s), visible:box.top >= -1 && box.bottom <= innerHeight+1 &&
+        box.left >= -1 && box.right <= innerWidth+1, id:el.dataset.id};
+    }, selector);
+    assert.ok(state.matches && state.visible, selector+' '+JSON.stringify(state));
+    return state.id;
+  }
+  for (const [width,height,zoom] of [[320,568,1],[780,1000,2],[1280,900,2],[1440,900,2]]) {
+    await page.setViewportSize({width,height});
+    await page.evaluate(z => { document.documentElement.style.zoom = z; }, zoom);
+    await click('#reset');
+    await layout('selected segment '+width+' at '+zoom+'x');
+    await get('#segment').selectOption('56');
+    await get('#shuffle').focus();
+    await page.keyboard.press('Tab');
+    assert.equal(await focused('.selected.dot'),'56');
+    await page.keyboard.press('ArrowUp');
+    const id = await focused('.selected.dot');
+    assert.notEqual(id,'56');
+    const compact = width/zoom <= 650;
+    assert.equal(await get('#expand').isVisible(),compact);
+    if (compact) {
+      for (const [key, total] of [['Enter',96],['Space',24]]) {
+        await page.keyboard.press('Tab');
+        await focused('#expand');
+        await page.keyboard.press(key);
+        assert.equal(await focused('.selected.dot'),id);
+        assert.equal(await get('.dot').count(),total);
+      }
+    }
+    await geometry();
+    await page.keyboard.press('Tab');
+    if (compact) await page.keyboard.press('Tab');
+    await focused('#selection a');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    await focused('#segment');
+    assert.equal(await get('#segment').inputValue(),id);
+    await get('#skip').focus();
+    await page.keyboard.press('Enter');
+    await focused('#finding');
+    await layout('revealed '+width+' at '+zoom+'x');
+  }
+  console.log('Keyboard expansion, selected history and result focus at narrow widths and 200% zoom passed');
   await page.evaluate(() => { document.documentElement.style.zoom = ''; });
+  // At both viewport widths the plot rounds to 600px, but its column count changes.
+  await get('.dot.selected').focus();
+  const selectedId = await get('#segment').inputValue();
+  for (const [width,count] of [[636,24],[652,96],[636,24]]) {
+    await page.setViewportSize({width,height:650});
+    await layout('chart breakpoint '+width);
+    assert.equal(await get('.dot').count(),count);
+    assert.equal(await focused('.selected.dot'),selectedId);
+  }
+  await click('#shuffle');
   await page.setViewportSize({width:320,height:780});
   for (const y of ['3','5','8']) for (const p of ['1','4','8']) for (const n of ['2','5','10']) {
     for (const [s, value] of [['#years',y],['#parent',p],['#noise',n]]) {

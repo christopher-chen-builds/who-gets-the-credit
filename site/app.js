@@ -8,7 +8,6 @@ const names = ['Alder', 'Birch', 'Cedar', 'Dune', 'Elm', 'Flint', 'Grove', 'Heat
 const sources = ['Parent', 'Segment', 'Year', 'Noise'];
 const presets = [[8, 8, 2], [8, 1, 2], [3, 4, 10]];
 const controls = ['#years', '#parent', '#noise'].map($);
-const mobile = matchMedia('(max-width: 650px)');
 const compact = matchMedia('(min-width: 1060px) and (max-height: 700px)');
 const mean = a => a.reduce((sum, v) => sum + v, 0) / a.length;
 const pct = v => v.toFixed(1).replace(/^-0\.0$/, '0.0').replace('-', '−') + '%';
@@ -76,7 +75,8 @@ function render() {
 
 function drawPlot() {
   const plot = $('#plot');
-  const cols = mobile.matches ? 1 : 2;
+  // Match the actual chart layout, including when zoom reduces the available width.
+  const cols = getComputedStyle(plot).display === 'grid' ? 2 : 1;
   const subset = cols === 1 && !expanded;
   const active = owner(selected, order);
   // Keep a complete page of neighboring families around a previously hidden selection.
@@ -89,7 +89,7 @@ function drawPlot() {
     ? 'Each parent still has four segments. Ticks mark the original parent averages.'
     : 'Four segments per parent, ranked by parent average. Select a dot to follow it below.';
   const w = Math.floor((plot.clientWidth - (cols - 1)*24)/cols);
-  const h = compact.matches ? 25 : cols === 1 ? 29 : 30;
+  const h = cols === 1 ? 29 : compact.matches ? 25 : 30;
   const n = visible.length/cols;
   // Use all 96 means, even when the phone shows only six families.
   const lower = Math.min(-0.1, ...means);
@@ -283,7 +283,7 @@ function reveal(i) {
   revealed = true;
   render();
   $('#finding').tabIndex = -1;
-  $('#finding').focus({preventScroll:true});
+  $('#finding').focus();
 }
 
 sources.forEach((source, i) => {
@@ -298,7 +298,14 @@ $('#shuffle').onclick = () => {
   guess = null;
   render();
 };
-$('#expand').onclick = () => { expanded = !expanded; drawPlot(); };
+$('#expand').onclick = event => {
+  expanded = !expanded;
+  drawPlot();
+  // The toggle moves by 18 rows. Keep keyboard users with the selected business.
+  const dot = $('#plot .selected');
+  if (event.detail === 0) dot.focus();
+  else dot.scrollIntoView({block:'nearest', inline:'nearest'});
+};
 $('#reset').onclick = () => {
   $('details').open = false;
   start(0);
@@ -354,13 +361,13 @@ $('#download').onclick = () => {
 };
 
 start(0);
-let width = $('#plot').clientWidth;
+// Different page widths can give a one-column and two-column plot the same width.
+let width = document.body.clientWidth;
 new ResizeObserver(() => {
-  if ($('#plot').clientWidth !== width) {
-    width = $('#plot').clientWidth;
+  if (document.body.clientWidth !== width) {
+    width = document.body.clientWidth;
     drawPlot();
     detail();
   }
-}).observe($('#plot'));
-mobile.addEventListener('change', drawPlot);
+}).observe(document.body);
 compact.addEventListener('change', drawPlot);

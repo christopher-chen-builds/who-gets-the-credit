@@ -114,13 +114,15 @@ body:has(dialog[open]) { overflow:hidden }
 .original { stroke:#655772; stroke-width:2; stroke-linecap:round }
 #original-key { margin-left:9px; display:inline-flex; align-items:center; gap:7px }
 #original-key::before { content:''; width:2px; height:13px; background:#655772 }
-#finding { text-wrap:balance }
+#finding { text-wrap:balance; scroll-margin-block:8px }
 #finding:focus:not(:focus-visible) { outline:0 }
 #selection { display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-top:16px; padding:15px 0; border-top:1px solid var(--rule); font-size:14px }
 #readout { color:var(--rust); font-weight:550 }
 #detail { scroll-margin:25px }
 
-@media (min-width:961px) {
+/* The layout follows the usable page width, including at increased zoom. */
+body { container-type:inline-size }
+@container (min-width:961px) {
   .mast { height:60px }
   .intro { padding:24px 0 22px }
   .spread { margin-top:25px }
@@ -155,7 +157,7 @@ body:has(dialog[open]) { overflow:hidden }
   #selection { margin-top:29px }
 }
 
-@media (max-width:1100px) {
+@container (max-width:1100px) {
   .spread { column-gap:20px; grid-template-columns:minmax(0,1.65fr) minmax(344px,1fr) }
   #analysis { padding-left:20px }
   .facts { font-size:13px }
@@ -163,7 +165,7 @@ body:has(dialog[open]) { overflow:hidden }
   .intro p { max-width:590px }
 }
 
-@media (max-width:960px) {
+@container (max-width:960px) {
   .spread { display:flex; flex-direction:column; gap:24px; margin-top:24px }
   #analysis { border-top:1px solid var(--rule); padding:22px 0 0; border-left:0; display:grid; grid-template-columns:1.25fr 1fr; column-gap:26px }
   #analysis > * { grid-column:1 }
@@ -177,7 +179,7 @@ body:has(dialog[open]) { overflow:hidden }
   select { padding:8px }
 }
 
-@media (max-width:650px) {
+@container (max-width:650px) {
   .wrap { width:calc(100% - 36px) }
   .mast { height:56px }
   .byline { font-size:16px; gap:7px }
@@ -213,7 +215,7 @@ body:has(dialog[open]) { overflow:hidden }
   #selection { font-size:12px; margin-top:0; padding:6px 0 0; border:0 }
 }
 
-@media (max-width:370px) {
+@container (max-width:370px) {
   .wrap { width:calc(100% - 26px) }
   .byline { font-size:15px }
   .byline img { display:none }
@@ -240,4 +242,4 @@ h1 em { font-family:var(--serif); font-weight:400; letter-spacing:-.05em }
 #plot .stem.hot { stroke-width:2.4 }
 #plot .dot:focus-visible .target { stroke:var(--ink) }
 #change strong { font-variant-numeric:tabular-nums }
-@media(max-width:560px) { #skip,#expand,.link { min-height:40px } }
+@container (max-width:560px) { #skip,#expand,.link { min-height:40px } }
